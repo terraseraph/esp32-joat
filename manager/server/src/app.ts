@@ -248,9 +248,14 @@ export async function start(opts: StartOptions): Promise<RunningServer> {
 
   const server = http.createServer((req, res) => {
     access?.noteRequest(req);
-    const decision = security.check(req, "http");
+    let decision = security.check(req, "http");
     const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
     const isApi = pathname === "/api" || pathname.startsWith("/api/");
+    // Docker deploy health checks and Homepage monitoring call GET /api/health from outside the
+    // container, which LAN mode would refuse without the token. The health body has no secrets.
+    if (decision.kind === "deny" && decision.status === 401 && req.method === "GET" && pathname === "/api/health") {
+      decision = { kind: "allow" };
+    }
     if (decision.kind === "deny") return deny(res, decision, !isApi);
     if (decision.kind === "redirect") {
       res.writeHead(302, { Location: decision.location, "Set-Cookie": decision.setCookie, "Cache-Control": "no-store" });

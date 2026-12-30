@@ -1,0 +1,7 @@
+.git
+**/node_modules
+manager/dist
+manager/web/dist
+manager/.data
+data
+build

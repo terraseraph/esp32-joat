@@ -1,0 +1,20 @@
+services:
+  esp32-joat:
+    build: .
+    image: esp32-joat-manager
+    container_name: esp32-joat
+    restart: unless-stopped
+    ports:
+      - "5180:5180"
+    environment:
+      # Simulated de-esp32 boards ("Fake bench 1..N") started inside the container, because no real
+      # JOAT board is on the LAN yet. Set to 0 once real boards are added.
+      JOAT_FAKE_DEVICES: "3"
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5180/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

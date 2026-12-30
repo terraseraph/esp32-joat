@@ -1,0 +1,22 @@
+name: Deploy esp32-joat
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-esp32-joat
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux, x64, nxs, docker, docker-1]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy Docker Compose stack
+        env:
+          STACK_DIR: /opt/stacks/esp32-joat
+          SYNC_MODE: rsync
+          HEALTH_URL: http://127.0.0.1:5180/api/health
+        run: /srv/apps/deploy-compose.sh
